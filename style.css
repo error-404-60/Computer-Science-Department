@@ -285,6 +285,63 @@ footer {
 }
 
 
+/* ===== Coordinated gradient for the school title card ===== */
+.school {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse 54% 150% at 8% 0%, rgba(47, 123, 255, .12), transparent 72%),
+        radial-gradient(ellipse 48% 140% at 92% 100%, rgba(15, 165, 142, .12), transparent 72%),
+        linear-gradient(112deg, #fbfcff 0%, #edf2ff 38%, #eaf7f7 72%, #f5f2ff 100%);
+    border-bottom: 0;
+    box-shadow: 0 12px 30px rgba(26, 31, 77, .07);
+}
+
+.school::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(105deg, rgba(255,255,255,.62), transparent 38%, rgba(255,255,255,.24)),
+        radial-gradient(ellipse 30rem 9rem at 50% 0%, rgba(255,255,255,.48), transparent 76%);
+}
+
+.school::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #0fa58e 0%, #2f7bff 36%, #7770dc 68%, #0fa58e 100%);
+}
+
+.school-inner {
+    position: relative;
+    z-index: 1;
+}
+
+.school h1 {
+    color: #1a1f4d;
+    text-shadow: 0 1px 0 rgba(255,255,255,.65);
+}
+
+.school .logo {
+    background: linear-gradient(145deg, #ffffff, #e9f0ff 58%, #e8f7f6);
+    border-color: rgba(47, 123, 255, .24);
+    box-shadow:
+        0 6px 18px rgba(26, 31, 77, .08),
+        inset 0 1px 0 rgba(255,255,255,.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .school, .school::before { transition: none; }
+}
+
+
 /* ===== ShaderGradient animated hero background ===== */
 .hero {
     isolation: isolate;
