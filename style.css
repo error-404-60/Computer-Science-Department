@@ -332,6 +332,27 @@ footer {
     height: 100% !important;
 }
 
+/* A visible animated fallback for browsers where the WebGL renderer cannot start. */
+.shader-gradient-host[data-shadergradient="fallback"] {
+    background-size: 165% 165%, 155% 155%, 150% 150%, 100% 100%;
+    animation: shader-gradient-fallback-drift 15s ease-in-out infinite alternate;
+}
+
+@keyframes shader-gradient-fallback-drift {
+    0% {
+        background-position: 0% 15%, 100% 85%, 42% 30%, 0 0;
+        filter: saturate(1);
+    }
+    50% {
+        background-position: 85% 60%, 8% 20%, 80% 82%, 0 0;
+        filter: saturate(1.16);
+    }
+    100% {
+        background-position: 15% 100%, 90% 8%, 18% 12%, 0 0;
+        filter: saturate(1.08);
+    }
+}
+
 .shader-gradient-host::after {
     content: "";
     position: absolute;
@@ -339,15 +360,17 @@ footer {
     inset: 0;
     pointer-events: none;
     background:
-        linear-gradient(90deg, rgba(7, 15, 43, .24), transparent 48%, rgba(9, 15, 43, .28)),
-        linear-gradient(180deg, rgba(8, 15, 39, .08), rgba(8, 14, 36, .32));
+        linear-gradient(90deg, rgba(7, 15, 43, .20), transparent 48%, rgba(9, 15, 43, .24)),
+        linear-gradient(180deg, rgba(8, 15, 39, .04), rgba(8, 14, 36, .24));
 }
 
 @media (max-width: 760px) {
-    .shader-gradient-host { opacity: .92; }
+    .shader-gradient-host { opacity: .98; }
     .hero::before { opacity: .14; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .shader-gradient-host { opacity: .90; }
+    .shader-gradient-host[data-shadergradient="fallback"] {
+        animation: none;
+    }
 }
