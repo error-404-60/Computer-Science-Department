@@ -1,6 +1,6 @@
 /*
  * Official ShaderGradient v2 renderer, used as a decorative hero background.
- * A CSS gradient remains visible if WebGL or the CDN cannot initialize.
+ * The animated CSS fallback remains active if WebGL or the CDN cannot initialize.
  */
 (async () => {
     const heroes = Array.from(document.querySelectorAll(".hero"));
@@ -14,6 +14,7 @@
             host.setAttribute("aria-hidden", "true");
             hero.prepend(host);
         }
+        host.dataset.shadergradient = "loading";
         return host;
     });
 
@@ -22,26 +23,9 @@
             host.dataset.shadergradient = "fallback";
         });
         if (reason) {
-            console.warn("ShaderGradient is using the CSS fallback:", reason);
+            console.warn("ShaderGradient is using the animated CSS fallback:", reason);
         }
     };
-
-    // Avoid downloading the renderer on browsers without WebGL support.
-    try {
-        const testCanvas = document.createElement("canvas");
-        const testContext =
-            testCanvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true }) ||
-            testCanvas.getContext("webgl", { failIfMajorPerformanceCaveat: true });
-        if (!testContext) {
-            markFallback("WebGL is unavailable on this device.");
-            return;
-        }
-        const loseContext = testContext.getExtension("WEBGL_lose_context");
-        if (loseContext) loseContext.loseContext();
-    } catch (error) {
-        markFallback(error);
-        return;
-    }
 
     try {
         const [React, ReactDOM, ShaderGradientModule] = await Promise.all([
@@ -61,8 +45,8 @@
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
         const pixelDensity = isSmallScreen
-            ? 0.72
-            : Math.min(window.devicePixelRatio || 1, 1.15);
+            ? 0.9
+            : Math.min(window.devicePixelRatio || 1, 1.2);
 
         hosts.forEach((host) => {
             const scene = h(
@@ -72,9 +56,8 @@
                     pixelDensity,
                     fov: 45,
                     pointerEvents: "none",
-                    lazyLoad: true,
-                    threshold: 0.02,
-                    rootMargin: "180px",
+                    // The hero is the primary visual area; render it as soon as the page loads.
+                    lazyLoad: false,
                     powerPreference: "low-power"
                 },
                 h(ShaderGradient, {
@@ -108,11 +91,12 @@
                 })
             );
 
-            createRoot(host).render(scene);
-            host.dataset.shadergradient = "loading";
+            const root = createRoot(host);
+            root.render(scene);
+            host.dataset.shadergradient = "active";
         });
     } catch (error) {
-        // Preserve the visual fallback and expose the actual reason in DevTools.
+        // A moving CSS gradient still gives the hero motion if WebGL or CDN modules fail.
         markFallback(error && (error.stack || error.message || String(error)));
     }
 })();
