@@ -1,10 +1,22 @@
 /*
- * Official ShaderGradient v2 background integration.
- * The static CSS gradient remains as a fallback if WebGL or the CDN is unavailable.
+ * ShaderGradient v2 background integration.
+ * The CSS gradient is mounted first so the hero always has a background,
+ * even if WebGL or an external module cannot load.
  */
 (async () => {
     const heroes = Array.from(document.querySelectorAll(".hero"));
     if (!heroes.length) return;
+
+    const hosts = heroes.map((hero) => {
+        let host = hero.querySelector(".shader-gradient-host");
+        if (!host) {
+            host = document.createElement("div");
+            host.className = "shader-gradient-host";
+            host.setAttribute("aria-hidden", "true");
+            hero.prepend(host);
+        }
+        return host;
+    });
 
     try {
         const [React, ReactDOM, ShaderGradientModule] = await Promise.all([
@@ -17,18 +29,15 @@
         const { createRoot } = ReactDOM;
         const { ShaderGradient, ShaderGradientCanvas } = ShaderGradientModule;
 
+        if (!ShaderGradient || !ShaderGradientCanvas || !createRoot) {
+            throw new Error("ShaderGradient exports were not found in the loaded module.");
+        }
+
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
         const pixelDensity = isSmallScreen ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.2);
 
-        heroes.forEach((hero) => {
-            if (hero.querySelector(".shader-gradient-host")) return;
-
-            const host = document.createElement("div");
-            host.className = "shader-gradient-host";
-            host.setAttribute("aria-hidden", "true");
-            hero.prepend(host);
-
+        hosts.forEach((host) => {
             const scene = h(
                 ShaderGradientCanvas,
                 {
@@ -75,7 +84,7 @@
             createRoot(host).render(scene);
         });
     } catch (error) {
-        // Leave the page readable and attractive using the CSS fallback.
-        console.warn("ShaderGradient unavailable; keeping the CSS fallback.", error);
+        // Keep the CSS gradient mounted and make the failure visible in DevTools.
+        console.error("ShaderGradient could not start; using the CSS background fallback.", error);
     }
 })();
