@@ -369,8 +369,4 @@ footer {
     .hero::before { opacity: .14; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .shader-gradient-host[data-shadergradient="fallback"] {
-        animation: none;
-    }
-}
+/* The hero background is intentionally kept gently animated on all devices. */
