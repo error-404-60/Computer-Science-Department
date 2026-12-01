@@ -1,6 +1,7 @@
 /*
- * Official ShaderGradient v2 renderer, used as a decorative hero background.
- * The animated CSS fallback remains active if WebGL or the CDN cannot initialize.
+ * ShaderGradient v2 hero background.
+ * Shows an animated CSS liquid-gradient immediately and promotes the official
+ * WebGL renderer when it mounts successfully.
  */
 (async () => {
     const heroes = Array.from(document.querySelectorAll(".hero"));
@@ -18,36 +19,66 @@
         return host;
     });
 
-    const markFallback = (reason) => {
-        hosts.forEach((host) => {
-            host.dataset.shadergradient = "fallback";
-        });
-        if (reason) {
-            console.warn("ShaderGradient is using the animated CSS fallback:", reason);
+    const markFallback = (host, error) => {
+        host.dataset.shadergradient = "fallback";
+        if (error) {
+            console.error("ShaderGradient renderer failed; animated CSS fallback is active.", error);
         }
     };
 
+    let React;
+    let ReactDOM;
+    let ShaderGradientModule;
+
     try {
-        const [React, ReactDOM, ShaderGradientModule] = await Promise.all([
+        [React, ReactDOM, ShaderGradientModule] = await Promise.all([
             import("react"),
             import("react-dom/client"),
             import("@shadergradient/react")
         ]);
+    } catch (error) {
+        hosts.forEach((host) => markFallback(host, error));
+        return;
+    }
 
-        const { createElement: h } = React;
-        const { createRoot } = ReactDOM;
-        const { ShaderGradient, ShaderGradientCanvas } = ShaderGradientModule;
+    const { createElement: h } = React;
+    const { createRoot } = ReactDOM;
+    const { ShaderGradient, ShaderGradientCanvas } = ShaderGradientModule;
 
-        if (!ShaderGradient || !ShaderGradientCanvas || !createRoot) {
-            throw new Error("ShaderGradient renderer exports were not found.");
+    if (!React.Component || !ShaderGradient || !ShaderGradientCanvas || !createRoot) {
+        hosts.forEach((host) => markFallback(host, new Error("ShaderGradient exports are missing.")));
+        return;
+    }
+
+    // Catch render-time errors too. A try/catch around root.render() alone cannot catch
+    // errors thrown later by the React renderer or WebGL canvas.
+    class ShaderGradientBoundary extends React.Component {
+        constructor(props) {
+            super(props);
+            this.state = { failed: false };
         }
 
-        const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
-        const pixelDensity = isSmallScreen
-            ? 0.9
-            : Math.min(window.devicePixelRatio || 1, 1.2);
+        static getDerivedStateFromError() {
+            return { failed: true };
+        }
 
-        hosts.forEach((host) => {
+        componentDidCatch(error) {
+            markFallback(this.props.host, error);
+        }
+
+        render() {
+            return this.state.failed ? null : this.props.children;
+        }
+    }
+
+    const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
+    const pixelDensity = isSmallScreen
+        ? 0.85
+        : Math.min(window.devicePixelRatio || 1, 1.15);
+    const roots = [];
+
+    hosts.forEach((host) => {
+        try {
             const scene = h(
                 ShaderGradientCanvas,
                 {
@@ -55,7 +86,6 @@
                     pixelDensity,
                     fov: 45,
                     pointerEvents: "none",
-                    // The hero is the primary visual area; render it as soon as the page loads.
                     lazyLoad: false,
                     powerPreference: "low-power"
                 },
@@ -64,20 +94,20 @@
                     shader: "defaults",
                     animate: "on",
                     uTime: 0,
-                    uSpeed: 0.18,
+                    uSpeed: 0.16,
                     uStrength: 3.3,
-                    uDensity: 1.2,
+                    uDensity: 1.15,
                     uFrequency: 0.9,
-                    uAmplitude: 0.32,
-                    color1: "#06264A",
-                    color2: "#078FAE",
-                    color3: "#6558D8",
+                    uAmplitude: 0.30,
+                    color1: "#061E3B",
+                    color2: "#087F9E",
+                    color3: "#5047B8",
                     cAzimuthAngle: 180,
                     cPolarAngle: 76,
                     cDistance: 4.4,
                     cameraZoom: 1,
                     lightType: "3d",
-                    brightness: 1.08,
+                    brightness: 1.0,
                     grain: "off",
                     reflection: 0.22,
                     positionX: -0.15,
@@ -90,12 +120,36 @@
                 })
             );
 
-            const root = createRoot(host);
-            root.render(scene);
-            host.dataset.shadergradient = "active";
+            const root = createRoot(host, {
+                onUncaughtError(error) {
+                    markFallback(host, error);
+                },
+                onRecoverableError(error) {
+                    console.warn("ShaderGradient recovered from a renderer warning:", error);
+                }
+            });
+            roots.push(root);
+            root.render(h(ShaderGradientBoundary, { host }, scene));
+
+            // Only stop the CSS animation after the WebGL canvas has mounted.
+            window.setTimeout(() => {
+                if (host.dataset.shadergradient === "loading") {
+                    const canvas = host.querySelector("canvas");
+                    if (canvas && canvas.width > 0 && canvas.height > 0) {
+                        host.dataset.shadergradient = "active";
+                    } else {
+                        markFallback(host, new Error("WebGL canvas did not mount."));
+                    }
+                }
+            }, 4500);
+        } catch (error) {
+            markFallback(host, error);
+        }
+    });
+
+    window.addEventListener("pagehide", () => {
+        roots.forEach((root) => {
+            try { root.unmount(); } catch (error) {}
         });
-    } catch (error) {
-        // A moving CSS gradient still gives the hero motion if WebGL or CDN modules fail.
-        markFallback(error && (error.stack || error.message || String(error)));
-    }
+    }, { once: true });
 })();
