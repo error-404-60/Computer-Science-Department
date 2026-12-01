@@ -283,3 +283,62 @@ footer {
     main { margin-top: -2.5rem; }
     ul { grid-template-columns: 1fr; }
 }
+
+
+/* ===== ShaderGradient animated hero background ===== */
+.hero {
+    isolation: isolate;
+}
+
+.hero::before {
+    z-index: 1;
+    pointer-events: none;
+    opacity: .34;
+}
+
+.hero-inner {
+    position: relative;
+    z-index: 2;
+}
+
+.shader-gradient-host {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: .96;
+    background:
+        radial-gradient(ellipse at 72% 28%, rgba(12, 169, 204, .36), transparent 48%),
+        radial-gradient(ellipse at 24% 76%, rgba(64, 91, 207, .34), transparent 54%),
+        #101b45;
+}
+
+.shader-gradient-host > div,
+.shader-gradient-host canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.shader-gradient-host canvas {
+    display: block;
+}
+
+.shader-gradient-host::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg, rgba(15, 20, 59, .30), rgba(15, 20, 59, .02) 52%, rgba(15, 20, 59, .26)),
+        linear-gradient(180deg, rgba(15, 20, 59, .08), rgba(15, 20, 59, .40));
+}
+
+@media (max-width: 760px) {
+    .shader-gradient-host { opacity: .82; }
+    .hero::before { opacity: .24; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shader-gradient-host { opacity: .72; }
+}
