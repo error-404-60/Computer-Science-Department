@@ -42,7 +42,6 @@
             throw new Error("ShaderGradient renderer exports were not found.");
         }
 
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         const isSmallScreen = window.matchMedia("(max-width: 760px)").matches;
         const pixelDensity = isSmallScreen
             ? 0.9
@@ -63,7 +62,7 @@
                 h(ShaderGradient, {
                     type: "waterPlane",
                     shader: "defaults",
-                    animate: reducedMotion ? "off" : "on",
+                    animate: "on",
                     uTime: 0,
                     uSpeed: 0.18,
                     uStrength: 3.3,
