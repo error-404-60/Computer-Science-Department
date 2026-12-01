@@ -1,10 +1,10 @@
 /*
- * ShaderGradient v2 background integration for the department site.
+ * ShaderGradient v2 background for the top department banner on every page.
  * The CSS gradient is always present as a fallback, so the hero remains
  * readable when WebGL is unavailable or the CDN cannot be reached.
  */
 (async () => {
-    const heroes = Array.from(document.querySelectorAll(".hero"));
+    const heroes = Array.from(document.querySelectorAll("header.hero"));
     if (!heroes.length) return;
 
     const hosts = heroes.map((hero) => {
@@ -13,7 +13,7 @@
             host = document.createElement("div");
             host.className = "shader-gradient-host";
             host.setAttribute("aria-hidden", "true");
-            hero.prepend(host);
+            hero.insertBefore(host, hero.firstChild);
         }
         return host;
     });
