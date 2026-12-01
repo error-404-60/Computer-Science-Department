@@ -285,15 +285,19 @@ footer {
 }
 
 
-/* ===== ShaderGradient background (official @shadergradient/react renderer) ===== */
+/* ===== ShaderGradient v2: layered liquid-water hero background ===== */
 .hero {
     isolation: isolate;
+    background:
+        radial-gradient(ellipse at 18% 16%, rgba(26, 157, 211, .20), transparent 48%),
+        radial-gradient(ellipse at 82% 82%, rgba(103, 83, 219, .22), transparent 52%),
+        linear-gradient(135deg, #10183f 0%, #0b2850 52%, #12143c 100%);
 }
 
 .hero::before {
     z-index: 1;
     pointer-events: none;
-    opacity: .34;
+    opacity: .20;
 }
 
 .hero-inner {
@@ -307,14 +311,17 @@ footer {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    opacity: .92;
+    opacity: .98;
     background:
-        radial-gradient(ellipse at 72% 30%, rgba(12, 169, 204, .26), transparent 48%),
-        radial-gradient(ellipse at 24% 76%, rgba(64, 91, 207, .28), transparent 54%),
-        #1a1f4d;
+        radial-gradient(ellipse 54% 90% at 78% 26%, rgba(7, 176, 205, .42), transparent 72%),
+        radial-gradient(ellipse 68% 95% at 18% 82%, rgba(72, 91, 224, .48), transparent 70%),
+        radial-gradient(ellipse 44% 62% at 52% 45%, rgba(109, 89, 221, .30), transparent 74%),
+        linear-gradient(135deg, #10183f 0%, #0b2850 52%, #12143c 100%);
 }
 
 .shader-gradient-host > div {
+    position: absolute !important;
+    inset: 0 !important;
     width: 100% !important;
     height: 100% !important;
 }
@@ -328,18 +335,19 @@ footer {
 .shader-gradient-host::after {
     content: "";
     position: absolute;
+    z-index: 1;
     inset: 0;
     pointer-events: none;
     background:
-        linear-gradient(90deg, rgba(15, 20, 59, .36), rgba(15, 20, 59, .04) 52%, rgba(15, 20, 59, .30)),
-        linear-gradient(180deg, rgba(15, 20, 59, .10), rgba(15, 20, 59, .44));
+        linear-gradient(90deg, rgba(7, 15, 43, .24), transparent 48%, rgba(9, 15, 43, .28)),
+        linear-gradient(180deg, rgba(8, 15, 39, .08), rgba(8, 14, 36, .32));
 }
 
 @media (max-width: 760px) {
-    .shader-gradient-host { opacity: .72; }
-    .hero::before { opacity: .22; }
+    .shader-gradient-host { opacity: .92; }
+    .hero::before { opacity: .14; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .shader-gradient-host { opacity: .62; }
+    .shader-gradient-host { opacity: .90; }
 }
