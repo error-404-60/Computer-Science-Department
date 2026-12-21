@@ -212,33 +212,53 @@ li a::after { content: ""; position: absolute; inset: 0; }
 .members th { background: var(--paper); font-family: var(--heading); }
 .members td { height: 2.8rem; }
 
-/* images on the left, information on the right */
+/* Topic-page layout: keep the two image panels evenly aligned beside the text. */
 .layout {
     display: grid;
-    grid-template-columns: minmax(0, 360px) 1fr;
-    gap: 1.5rem;
+    grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 1.6rem);
     margin-top: 1.5rem;
     align-items: start;
 }
-.images { display: grid; gap: 1.5rem; }
+.images {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    min-width: 0;
+}
 .img-slot {
     margin: 0;
+    width: 100%;
     aspect-ratio: 4 / 3;
     display: grid;
     place-items: center;
     text-align: center;
-    background: #fff;
-    border: 2px dashed #b9bfdc;
-    border-radius: 18px;
+    background: #f3f5fb;
+    border: 1px solid #d7dced;
+    border-radius: 14px;
     color: var(--ink-soft);
     font-size: .95rem;
     overflow: hidden;
 }
-.img-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.img-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+.layout > article,
+.layout > .info { min-width: 0; }
 
 @media (max-width: 760px) {
-    .layout { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .images { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .img-slot { aspect-ratio: 3 / 4; }
     .card { padding: 1.3rem 1.2rem; }
+}
+@media (max-width: 420px) {
+    .images { grid-template-columns: 1fr; }
+    .img-slot { aspect-ratio: 4 / 3; }
 }
 
 /* ===== Members page ===== */
