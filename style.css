@@ -249,6 +249,16 @@ li a::after { content: ""; position: absolute; inset: 0; }
     object-fit: cover;
     object-position: center;
 }
+/* Preserve the supplied portrait orientation for these photos. */
+.img-slot:has(img[src*="government-2.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="technology-2.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="technology-1.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="education-1.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="education-2.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="banking-1.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="banking-2.jpeg"]) { aspect-ratio: 3 / 4; }
+.img-slot:has(img[src*="transportation-2.jpeg"]) { aspect-ratio: 3 / 4; }
+
 .layout > article,
 .layout > .info { min-width: 0; }
 
