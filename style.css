@@ -246,19 +246,9 @@ li a::after { content: ""; position: absolute; inset: 0; }
     width: 100%;
     height: 100%;
     max-width: none;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center;
 }
-/* Preserve the supplied portrait orientation for these photos. */
-.img-slot:has(img[src*="government-2.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="technology-2.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="technology-1.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="education-1.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="education-2.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="banking-1.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="banking-2.jpeg"]) { aspect-ratio: 3 / 4; }
-.img-slot:has(img[src*="transportation-2.jpeg"]) { aspect-ratio: 3 / 4; }
-
 .layout > article,
 .layout > .info { min-width: 0; }
 
@@ -272,6 +262,11 @@ li a::after { content: ""; position: absolute; inset: 0; }
     .images { grid-template-columns: 1fr; }
     .img-slot { aspect-ratio: 4 / 3; }
 }
+
+/* Match each photo frame to its actual orientation. */
+.img-slot.is-landscape { aspect-ratio: 4 / 3; }
+.img-slot.is-portrait { aspect-ratio: 3 / 4; }
+
 
 /* ===== Members page ===== */
 .spaced { margin-top: 1.5rem; }
